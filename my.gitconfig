@@ -11,17 +11,22 @@
 	whitespace = fix,-indent-with-non-tab,trailing-space,cr-at-eol
 	excludesfile = ~/.gitignore-rab
 	autocrlf = true
+    longpaths = true
 [diff]
 	guitool = winmerge
 	tool = vsdiffmerge
 	algorithm = histogram
 	colorMoved = plain
 	mnemonicPrefix = true
+[diff "csharp"]
+    xfuncname = ^[[:space:]]*((public|private|protected|internal|file|static|sealed|abstract|virtual|override).*)$
+[diff "typescript"]
+    xfuncname = ^[[:space:]]*(export[[:[space:]]+)?(default[[:space:]]+)?(bstract[[:space:]]+)?(class|interface|type|enum|function)[[:space:]]+.*
 [difftool]
 	prompt = true
 [difftool "winmerge"]
-	path = \"C:/Program Files (x86)/WinMerge/WinMergeU.exe\"
-	cmd = \"C:/Program Files (x86)/WinMerge/WinMergeU.exe\" -e -u \"$LOCAL\" \"$REMOTE\"
+    path = \"C:/Program Files/WinMerge/WinMergeU.exe\"
+    cmd = \"C:/Program Files/WinMerge/WinMergeU.exe\" -u -e -dl \"Original\" \"$LOCAL\" \"$REMOTE\"
 [difftool "vsdiffmerge"]
 	cmd = \"C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\Common7\\IDE\\CommonExtensions\\Microsoft\\TeamFoundation\\Team Explorer\\vsdiffmerge.exe\" \"$LOCAL\" \"$REMOTE\" //t
 	keepBackup = false
@@ -34,13 +39,16 @@
 	keepTemporaries = false
 [mergetool "winmerge"]
 	trustExitCode = true
-	path = \"C:/Program Files (x86)/WinMerge/WinMergeU.exe\"
-	cmd = \"C:/Program Files (x86)/WinMerge/WinMergeU.exe\" -u -e -dl \"Source\" -dr \"Target\" $LOCAL $REMOTE $MERGED
+    path = \"C:/Program Files/WinMerge/WinMergeU.exe\"
+    cmd = \"C:/Program Files/WinMerge/WinMergeU.exe\" -u -e -dl \"Source\" -dr \"Target\" $LOCAL $REMOTE $MERGED
 [mergetool "vsdiffmerge"]
 	path = \"C:/Program Files/Microsoft Visual Studio/2022/Enterprise/Common7/IDE/CommonExtensions/Microsoft/TeamFoundation/Team Explorer/vsdiffmerge.exe\"
 	cmd = \"C:/Program Files/Microsoft Visual Studio/2022/Enterprise/Common7/IDE/CommonExtensions/Microsoft/TeamFoundation/Team Explorer/vsdiffmerge.exe\" \"$REMOTE\" \"$LOCAL\" \"$BASE\" \"$MERGED\" //m
 	keepBackup = false
 	trustExitCode = true
+[delta]
+    side-by-side = true
+            
 [color]
 	branch = auto
 	diff = auto
@@ -99,7 +107,7 @@
 	mn = !git remote show origin | sed -n '/HEAD branch/s/.*: //p'
 	sl = stash list
 	sa = stash apply
-	ss = stash save
+    ss = stash push
 	sc = stash clear
 	dt = difftool --no-prompt --gui
 	df = diff --color-words='[^[:space:]]'
@@ -112,17 +120,20 @@
 	smur = submodule update --init --recursive --remote
 	smb = !git submodule foreach -q --recursive 'git checkout $(git config -f $toplevel/.gitmodules submodule.$name.branch || echo $(git bn))'
 	graph = log --graph --oneline --decorate=short --branches='*'
-	new = !git init && git commit -mroot--allow-empty
+    new = !git init && git commit -m root --allow-empty
 	save = !git add -A && git commit -m 'SAVEPOINT'
 	undo = reset HEAD~1 --mixed
 	wipe = !git add -A && git commit -qm 'WIPE SAVEPOINT' && git reset HEAD~1 --hard
 	rename = branch -m
 	flush = !git clean -dxf && git remote prune origin && git gc
-	bclean = "!f() { git branch --merged ${1-$(git mn)} | grep -v $(git mn) | xargs -r git branch -d; }; f"
+    bclean = "!f() { DEFAULT=$(git mn); git fetch -p && git branch --merged ${1-origin/$DEFAULT} | grep -vE '^\\*|'\"$DEFAULT\"'|release' | xargs -r git branch -d; }; f"
 	bdone = "!f() { git checkout ${1-$(git mn)} && git up && git bclean ${1-$(git mn)}; }; f"
 	bcomp = "!f() { git diff ${2-$(git mn)} ${1}; }; f"
 	serve = !git daemon --reuseaddr --verbose --base-path=. --export-all ./.git
 	devops = "!f() { REPO_URL=$(git config remote.origin.url); explorer ${REPO_URL%%.git}; }; f"
 	publish = !git push -u origin $(git bn)
+    incoming = !git fetch && git log HEAD..@{u} --oneline --decorate
+    outgoing = log @{u}..HEAD --oneline --decorate
 	fpush = push --force-with-lease
+    
 [gui]
